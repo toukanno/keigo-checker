@@ -1,1 +1,111 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文章の敬語レベルを診断するツール</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>🙏 敬語チェッカー 文章の敬語レベルを診断するツール</h1><p class="sub">keigo-checker</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>敬語チェッカー</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:linear-gradient(135deg,#f8f6f0,#ece8df);color:#333;min-height:100vh;padding:1.5rem}
+.container{max-width:680px;margin:0 auto}
+h1{text-align:center;font-size:1.8rem;color:#5a3e2b;margin-bottom:.2rem}
+.sub{text-align:center;color:#998;font-size:.85rem;margin-bottom:1.5rem}
+.card{background:#fff;border-radius:16px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 20px rgba(0,0,0,.06);border:1px solid #ece8df}
+label{display:block;font-size:.85rem;color:#886;margin-bottom:.5rem;font-weight:600}
+textarea{width:100%;border:2px solid #e8e4da;border-radius:10px;padding:.8rem;font-size:1rem;font-family:inherit;resize:vertical;min-height:100px;outline:none;transition:border-color .3s}
+textarea:focus{border-color:#c9956b}
+.btn{padding:.7rem 1.5rem;border:none;border-radius:10px;cursor:pointer;font-size:.9rem;font-weight:700;transition:all .3s;font-family:inherit}
+.btn-check{background:linear-gradient(135deg,#c9956b,#a8744a);color:#fff;margin-top:.8rem}
+.btn-check:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(169,116,74,.35)}
+.level-badge{display:inline-block;padding:.3rem .8rem;border-radius:999px;font-size:.8rem;font-weight:700;margin-bottom:.8rem}
+.level-1{background:#fee;color:#c44}
+.level-2{background:#fef3e0;color:#e68a00}
+.level-3{background:#e8f5e9;color:#2e7d32}
+.level-4{background:#e3f2fd;color:#1565c0}
+.result-text{background:#faf8f4;border-radius:10px;padding:1rem;line-height:1.8;font-size:.95rem;margin-bottom:1rem}
+.suggestion{background:#fff9f0;border-left:3px solid #c9956b;padding:.6rem 1rem;margin-bottom:.6rem;border-radius:0 8px 8px 0;font-size:.88rem;animation:fadeIn .4s ease}
+.suggestion strong{color:#a8744a}
+.arrow{color:#c9956b;margin:0 .3rem}
+.converted{background:#f0faf0;border-radius:10px;padding:1rem;line-height:1.8;font-size:.95rem;border:1px solid #c8e6c9}
+.converted-label{color:#2e7d32;font-weight:700;font-size:.85rem;margin-bottom:.4rem}
+.stats{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem}
+.stat{flex:1;min-width:100px;background:#faf8f4;border-radius:10px;padding:.8rem;text-align:center}
+.stat-num{font-size:1.5rem;font-weight:700;color:#a8744a}
+.stat-label{font-size:.75rem;color:#998}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){h1{font-size:1.4rem}.stats{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>敬語チェッカー</h1>
+  <p class="sub">文章の敬語レベルを診断し、より丁寧な表現を提案します</p>
+  <div class="card">
+    <label>チェックしたい文章を入力</label>
+    <textarea id="input" placeholder="例：明日会議に来てください。資料を見せてもらえますか？">明日の会議に来て。資料を見せて。食べていい？ちょっと待って。これやっといて。</textarea>
+    <button class="btn btn-check" onclick="checkKeigo()">敬語チェック</button>
+  </div>
+  <div id="results"></div>
+</div>
+<script>
+const rules=[
+  {pattern:/来て[。、．！]?/g, casual:'来て', teineigo:'来てください', sonkeigo:'いらしてください', kenjoogo:'参ります'},
+  {pattern:/見せて[。、．！]?/g, casual:'見せて', teineigo:'見せてください', sonkeigo:'お見せください', kenjoogo:'お見せいたします'},
+  {pattern:/食べていい[？?]?/g, casual:'食べていい？', teineigo:'食べてもいいですか？', sonkeigo:'召し上がりますか？', kenjoogo:'いただいてもよろしいでしょうか？'},
+  {pattern:/待って[。、．！]?/g, casual:'待って', teineigo:'待ってください', sonkeigo:'お待ちください', kenjoogo:'お待ちいただけますでしょうか'},
+  {pattern:/やっといて[。、．！]?/g, casual:'やっといて', teineigo:'やっておいてください', sonkeigo:'お願いいたします', kenjoogo:'していただけますでしょうか'},
+  {pattern:/ある[？?。]?$/gm, casual:'ある？', teineigo:'ありますか？', sonkeigo:'ございますか？', kenjoogo:'ございますでしょうか'},
+  {pattern:/わかった/g, casual:'わかった', teineigo:'わかりました', sonkeigo:'承知しました', kenjoogo:'かしこまりました'},
+  {pattern:/ごめん[。、]?/g, casual:'ごめん', teineigo:'すみません', sonkeigo:'申し訳ございません', kenjoogo:'大変申し訳ございません'},
+  {pattern:/いい[？?。]?/g, casual:'いい？', teineigo:'よろしいですか？', sonkeigo:'よろしゅうございますか？', kenjoogo:'よろしいでしょうか'},
+  {pattern:/ちょっと/g, casual:'ちょっと', teineigo:'少々', sonkeigo:'少々', kenjoogo:'少々'},
+  {pattern:/これ/g, casual:'これ', teineigo:'こちら', sonkeigo:'こちら', kenjoogo:'こちら'},
+  {pattern:/あの人/g, casual:'あの人', teineigo:'あの方', sonkeigo:'あちらの方', kenjoogo:'あちらの方'},
+  {pattern:/すごい/g, casual:'すごい', teineigo:'素晴らしいです', sonkeigo:'素晴らしゅうございます', kenjoogo:'大変素晴らしいです'},
+  {pattern:/だめ/g, casual:'だめ', teineigo:'いけません', sonkeigo:'なりません', kenjoogo:'ご遠慮いただけますでしょうか'},
+  {pattern:/行く[。、]?/g, casual:'行く', teineigo:'行きます', sonkeigo:'いらっしゃいます', kenjoogo:'参ります'},
+  {pattern:/言う[。、]?/g, casual:'言う', teineigo:'言います', sonkeigo:'おっしゃいます', kenjoogo:'申します'},
+  {pattern:/する[。、]?/g, casual:'する', teineigo:'します', sonkeigo:'なさいます', kenjoogo:'いたします'},
+  {pattern:/もらう/g, casual:'もらう', teineigo:'もらいます', sonkeigo:'くださいます', kenjoogo:'いただきます'},
+  {pattern:/知ってる/g, casual:'知ってる', teineigo:'知っています', sonkeigo:'ご存知です', kenjoogo:'存じております'},
+];
+function checkKeigo(){
+  const text=document.getElementById('input').value.trim();
+  if(!text){alert('文章を入力してください');return}
+  let matches=[];let converted=text;
+  rules.forEach(rule=>{
+    const found=text.match(rule.pattern);
+    if(found){
+      found.forEach(()=>{matches.push(rule)});
+      converted=converted.replace(rule.pattern,rule.teineigo);
+    }
+  });
+  const hasDesu=/です|ます|ございます|いたします/;
+  const politeCount=(text.match(/です|ます/g)||[]).length;
+  const casualCount=matches.length;
+  let level,levelClass,levelText;
+  if(casualCount===0&&politeCount>0){level=4;levelClass='level-4';levelText='とても丁寧'}
+  else if(casualCount<=1&&politeCount>0){level=3;levelClass='level-3';levelText='丁寧'}
+  else if(casualCount<=3){level=2;levelClass='level-2';levelText='ややカジュアル'}
+  else{level=1;levelClass='level-1';levelText='カジュアル'}
+  let html=`<div class="card"><span class="level-badge ${levelClass}">敬語レベル：${levelText}</span>`;
+  html+=`<div class="stats"><div class="stat"><div class="stat-num">${casualCount}</div><div class="stat-label">カジュアル表現</div></div>`;
+  html+=`<div class="stat"><div class="stat-num">${politeCount}</div><div class="stat-label">丁寧表現</div></div>`;
+  html+=`<div class="stat"><div class="stat-num">${level}/4</div><div class="stat-label">敬語スコア</div></div></div></div>`;
+  if(matches.length>0){
+    html+=`<div class="card"><label>変換提案</label>`;
+    const unique=[...new Set(matches.map(m=>m.casual))];
+    unique.forEach(c=>{
+      const r=matches.find(m=>m.casual===c);
+      html+=`<div class="suggestion"><strong>${r.casual}</strong><span class="arrow">&rarr;</span>丁寧語: ${r.teineigo}<span class="arrow">|</span>尊敬語: ${r.sonkeigo}<span class="arrow">|</span>謙譲語: ${r.kenjoogo}</div>`;
+    });
+    html+=`</div>`;
+    html+=`<div class="card"><div class="converted-label">丁寧語に変換した文章</div><div class="converted">${converted}</div></div>`;
+  }else{
+    html+=`<div class="card"><p style="color:#2e7d32;text-align:center;padding:1rem">この文章は十分丁寧です！</p></div>`;
+  }
+  document.getElementById('results').innerHTML=html;
+}
+</script>
+</body>
+</html>
