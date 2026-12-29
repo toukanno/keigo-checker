@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する敬語チェッカーアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/keigo-checker/
+
+## ライセンス
+
+[MIT License](LICENSE)
